@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}QR Code Generator{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>📱 QR Code Generator</h1>
+    <p>Generate QR codes for URLs, text, WiFi, and email instantly!</p>
+</section>
+
+<div class="main-grid">
+    <div class="form-card">
+        <form method="POST" action="/">
+
+            <!-- Type selector -->
+            <div class="type-tabs">
+                <label class="tab {% if qr_type == 'url' %}active{% endif %}">
+                    <input type="radio" name="type" value="url" {% if qr_type == 'url' %}checked{% endif %} onchange="showFields('url')"> 🔗 URL
+                </label>
+                <label class="tab {% if qr_type == 'text' %}active{% endif %}">
+                    <input type="radio" name="type" value="text" {% if qr_type == 'text' %}checked{% endif %} onchange="showFields('text')"> 📝 Text
+                </label>
+                <label class="tab {% if qr_type == 'wifi' %}active{% endif %}">
+                    <input type="radio" name="type" value="wifi" {% if qr_type == 'wifi' %}checked{% endif %} onchange="showFields('wifi')"> 📶 WiFi
+                </label>
+                <label class="tab {% if qr_type == 'email' %}active{% endif %}">
+                    <input type="radio" name="type" value="email" {% if qr_type == 'email' %}checked{% endif %} onchange="showFields('email')"> 📧 Email
+                </label>
+            </div>
+
+            <!-- URL fields -->
+            <div id="fields-url" class="fields">
+                <div class="form-group">
+                    <label>Website URL</label>
+                    <input type="text" name="url" placeholder="https://github.com/sabithismail">
+                </div>
+            </div>
+
+            <!-- Text fields -->
+            <div id="fields-text" class="fields" style="display:none">
+                <div class="form-group">
+                    <label>Text</label>
+                    <textarea name="text" rows="4" placeholder="Enter any text..."></textarea>
+                </div>
+            </div>
+
+            <!-- WiFi fields -->
+            <div id="fields-wifi" class="fields" style="display:none">
+                <div class="form-group">
+                    <label>Network Name (SSID)</label>
+                    <input type="text" name="ssid" placeholder="MyWiFiNetwork">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="text" name="password" placeholder="WiFi password">
+                </div>
+                <div class="form-group">
+                    <label>Security</label>
+                    <select name="security">
+                        <option value="WPA">WPA/WPA2</option>
+                        <option value="WEP">WEP</option>
+                        <option value="nopass">None</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Email fields -->
+            <div id="fields-email" class="fields" style="display:none">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="someone@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <input type="text" name="subject" placeholder="Hello!">
+                </div>
+                <div class="form-group">
+                    <label>Body</label>
+                    <textarea name="body" rows="3" placeholder="Message..."></textarea>
+                </div>
+            </div>
+
+            <!-- Colors -->
+            <div class="color-row">
+                <div class="form-group">
+                    <label>QR Color</label>
+                    <input type="color" name="fill_color" value="#000000">
+                </div>
+                <div class="form-group">
+                    <label>Background</label>
+                    <input type="color" name="back_color" value="#ffffff">
+                </div>
+            </div>
+
+            <button type="submit" class="btn">Generate QR Code ✨</button>
+        </form>
+    </div>
+
+    <!-- QR Result -->
+    <div class="result-card">
+        {% if qr_image %}
+        <h3>Your QR Code</h3>
+        <img src="data:image/png;base64,{{ qr_image }}" alt="QR Code" class="qr-img">
+        <form method="POST" action="/download">
+            <input type="hidden" name="data" value="{{ qr_data }}">
+            <button type="submit" class="btn btn-download">⬇ Download PNG</button>
+        </form>
+        {% else %}
+        <div class="placeholder">
+            <div class="placeholder-icon">📱</div>
+            <p>Your QR code will appear here!</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function showFields(type) {
+    document.querySelectorAll('.fields').forEach(f => f.style.display = 'none');
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('fields-' + type).style.display = 'block';
+    event.currentTarget.classList.add('active');
+}
+</script>
+{% endblock %}
